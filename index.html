@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kagawa Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky header, hero, then a grid of product cards with quantity, total and a direct buy button. Strict black and white, rounded boxes, hard shadows. */
+:root {
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #444444;
+  --line: #000000;
+  --shadow: 6px 6px 0 #000;
+  --shadow-sm: 4px 4px 0 #000;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --border: 3px solid #000;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 60px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-block: 16px; border-bottom: var(--border);
+  position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 44px; height: 44px; display: grid; place-items: center; border: var(--border);
+  border-radius: 12px; background: #000; color: #fff; font-family: var(--font-display); font-size: 20px;
+}
+.brand-name { font-family: var(--font-display); font-size: 22px; text-transform: uppercase; line-height: 1; }
+.brand-sub { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.top-link {
+  font-family: var(--font-display); text-transform: uppercase; text-decoration: none; color: #000;
+  background: #fff; border: var(--border); border-radius: var(--radius-sm); padding: 9px 16px; box-shadow: var(--shadow-sm);
+}
+
+/* Hero */
+.hero { padding-block: 48px 40px; display: grid; gap: 22px; justify-items: center; text-align: center; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em; border: var(--border); border-radius: 999px;
+  padding: 7px 16px; background: #fff;
+}
+.badge::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #000; }
+.hero h1 { font-size: clamp(48px, 13vw, 104px); letter-spacing: .01em; }
+.hero p { margin: 0; max-width: 46ch; color: var(--muted); font-size: 17px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: var(--font-display); text-transform: uppercase; font-size: 18px; text-decoration: none;
+  border: var(--border); border-radius: var(--radius-sm); padding: 14px 24px; box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+}
+.btn-dark { background: #000; color: #fff; }
+.btn-light { background: #fff; color: #000; }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #000; }
+.btn:focus-visible, .qty button:focus-visible, .buy:focus-visible { outline: 3px dashed #000; outline-offset: 4px; }
+
+/* Section heading */
+.section-head { text-align: center; padding-block: 24px 28px; display: grid; gap: 8px; scroll-margin-top: 90px; }
+.section-head h2 { font-size: clamp(40px, 10vw, 72px); }
+.section-head p { margin: 0; color: var(--muted); }
+
+/* Product grid */
+.grid {
+  display: grid; gap: 22px; align-items: start;
+  grid-template-columns: 1fr;
+  padding-block: 0 20px;
+}
+@media (min-width: 620px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+.card {
+  background: #fff; border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+  animation: rise .5s cubic-bezier(.2,.7,.2,1) both;
+}
+.card:nth-child(2) { animation-delay: .05s; }
+.card:nth-child(3) { animation-delay: .1s; }
+.card:nth-child(4) { animation-delay: .15s; }
+.card:nth-child(5) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kind {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  background: #000; color: #fff; border-radius: 10px; padding: 4px 10px;
+}
+.best {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  border: var(--border); border-radius: 10px; padding: 4px 10px; background: #fff;
+}
+.card h3 { font-size: 30px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+.rate {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: var(--border); border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.rate span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.rate strong { font-family: var(--font-display); font-weight: 400; font-size: 22px; }
+
+.qty-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.qty { display: flex; align-items: center; gap: 8px; }
+.qty button {
+  font-family: var(--font-display); font-size: 22px; line-height: 1; cursor: pointer; width: 44px; height: 44px;
+  border: var(--border); border-radius: 12px; background: #fff; color: #000;
+  transition: background .15s ease, color .15s ease;
+}
+.qty button:hover { background: #000; color: #fff; }
+.qty output {
+  min-width: 56px; height: 44px; display: grid; place-items: center; font-family: var(--font-display);
+  font-size: 22px; border: var(--border); border-radius: 12px;
+}
+
+.total {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: var(--border); border-radius: var(--radius-sm); padding: 14px 16px; background: #fff;
+}
+.total-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.total-sub { font-size: 13px; color: var(--muted); }
+.total-price { font-family: var(--font-display); font-size: 30px; }
+
+.buy {
+  display: block; text-align: center; text-decoration: none; font-family: var(--font-display); font-size: 22px;
+  text-transform: uppercase; background: #000; color: #fff; border: var(--border); border-radius: var(--radius-sm);
+  padding: 16px; box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+}
+.buy:hover { background: #fff; color: #000; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+.buy:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #000; }
+
+/* Features */
+.features { display: grid; gap: 22px; grid-template-columns: 1fr; padding-block: 56px 20px; }
+@media (min-width: 720px) { .features { grid-template-columns: repeat(3, 1fr); } }
+.feature { border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; background: #fff; display: grid; gap: 10px; }
+.feature-ico {
+  width: 48px; height: 48px; display: grid; place-items: center; border: var(--border); border-radius: 14px;
+  font-family: var(--font-display); font-size: 20px; background: #000; color: #fff;
+}
+.feature h3 { font-size: 24px; }
+.feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+footer {
+  margin-top: 32px; border-top: var(--border); padding-top: 18px; font-size: 14px; color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">KS</div>
+      <div>
+        <div class="brand-name">Kagawa Store</div>
+        <div class="brand-sub">Base &amp; Bot</div>
+      </div>
+    </div>
+    <a class="top-link" href="#products">Produk</a>
+  </header>
+
+  <section class="hero">
+    <span class="badge">Base siap pakai — ready</span>
+    <h1>Kagawa<br>Store</h1>
+    <p>Base plugin, bot Telegram, dan base bug. Atur jumlah, lihat total, lalu langsung beli lewat WhatsApp admin.</p>
+    <div class="hero-actions">
+      <a class="btn btn-dark" href="#products">Lihat Produk →</a>
+      <a class="btn btn-light" href="https://wa.me/6287818790654" target="_blank" rel="noopener">Hubungi Admin</a>
+    </div>
+  </section>
+
+  <div class="section-head" id="products">
+    <h2>Our Products</h2>
+    <p>Harga satuan. Total mengikuti jumlah yang Anda pilih.</p>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="features">
+    <article class="feature">
+      <div class="feature-ico">⚡</div>
+      <h3>Pesan Cepat</h3>
+      <p>Klik beli, pesan langsung terisi nama produk, jumlah, dan total.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-ico">✓</div>
+      <h3>Langsung ke Admin</h3>
+      <p>Pesanan dikirim langsung ke WhatsApp admin tanpa keranjang.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-ico">★</div>
+      <h3>Harga Jelas</h3>
+      <p>Harga 3K, 5K, 10K, dan 15K. Tidak ada biaya tersembunyi.</p>
+    </article>
+  </section>
+
+  <footer>
+    <span>© Kagawa Store</span>
+    <span>Admin: <span style="user-select:all">+62 878-1879-0654</span></span>
+  </footer>
+</div>
+
+<script>
+const ADMIN = "6287818790654";
+const PRODUCTS = [
+  { kind: "Plugin", name: "Base Kagawa Add Basic Plugin", desc: "Base plugin Kagawa dengan fitur dasar siap pakai.", price: 3000 },
+  { kind: "Premium", name: "Kagawa Premium Full Update", desc: "Paket premium lengkap dengan seluruh pembaruan.", price: 15000, best: true },
+  { kind: "Bot", name: "Base Bot Tele", desc: "Base bot Telegram yang siap dikembangkan.", price: 5000 },
+  { kind: "Bug", name: "Base Bug", desc: "Base bug untuk kebutuhan dasar.", price: 5000 },
+  { kind: "Bot Bug", name: "Bot Telegram Bug", desc: "Bot Telegram dengan fitur bug lengkap.", price: 10000 }
+];
+
+const rupiah = (n) => "Rp " + n.toLocaleString("id-ID");
+const K = (n) => (n / 1000) + "K";
+
+const grid = document.getElementById("grid");
+grid.innerHTML = PRODUCTS.map((p, i) => `
+  <article class="card" data-i="${i}">
+    <div class="card-top">
+      <span class="kind">${p.kind}</span>
+      ${p.best ? '<span class="best">Best Value</span>' : ""}
+    </div>
+    <h3>${p.name}</h3>
+    <p>${p.desc}</p>
+    <div class="rate"><span>Harga satuan</span><strong>${K(p.price)}</strong></div>
+    <div>
+      <div class="qty-label">Jumlah</div>
+      <div class="qty">
+        <button type="button" data-act="dec" aria-label="Kurangi">−</button>
+        <output aria-live="polite">1</output>
+        <button type="button" data-act="inc" aria-label="Tambah">+</button>
+      </div>
+    </div>
+    <div class="total">
+      <div>
+        <div class="total-label">Total</div>
+        <div class="total-sub"><span class="qty-text">1</span> × ${K(p.price)}</div>
+      </div>
+      <div class="total-price">${rupiah(p.price)}</div>
+    </div>
+    <a class="buy" target="_blank" rel="noopener">Beli Sekarang</a>
+  </article>`).join("");
+
+function refresh(card) {
+  const p = PRODUCTS[card.dataset.i];
+  const q = Number(card.querySelector("output").textContent);
+  card.querySelector(".qty-text").textContent = q;
+  card.querySelector(".total-price").textContent = rupiah(p.price * q);
+  const text = `Halo, saya mau beli: ${p.name} x${q} (total ${rupiah(p.price * q)})`;
+  card.querySelector(".buy").href = `https://wa.me/${ADMIN}?text=${encodeURIComponent(text)}`;
+}
+
+grid.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const out = card.querySelector("output");
+  const next = Number(out.textContent) + (btn.dataset.act === "inc" ? 1 : -1);
+  out.textContent = Math.min(99, Math.max(1, next));
+  refresh(card);
+});
+
+document.querySelectorAll(".card").forEach(refresh);
+</script>
+</body>
+</html>
